@@ -60,13 +60,13 @@ function persistirSesion(data: LoginResponse) {
   document.cookie = `token=${data.access_token}; path=/; samesite=lax; max-age=${maxAge}${secure}`;
 }
 
-export const loginUsuario = async (ruc: string, password: string): Promise<LoginResponse> => {
+export const loginUsuario = async (correo: string, password: string): Promise<LoginResponse> => {
   let response: Response;
   try {
     response = await fetch(`${AUTH_URL}/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ruc, password }),
+      body: JSON.stringify({ correo: correo.trim().toLowerCase(), password }),
     });
   } catch {
     throw new ApiError("Servidor no disponible. Revisa tu conexión.", "NETWORK_ERROR", 0);
