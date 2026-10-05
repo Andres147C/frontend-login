@@ -1,5 +1,26 @@
 import { ApiError } from "../utils/apiError";
 
+/** Claves de localStorage que pertenecen a la sesión (el resto, ej. el tema, se conserva). */
+const CLAVES_SESION = [
+  "token",
+  "user_id",
+  "user_cedula",
+  "user_nombre",
+  "user_apellidos",
+  "user_correo",
+  "user_rol",
+  "user_carrera",
+  "user_permisos",
+  "user_debe_cambiar_clave",
+];
+
+/** Borra la sesión local (localStorage + cookie) sin tocar otras preferencias. */
+export function limpiarSesionLocal() {
+  if (typeof window === "undefined") return;
+  CLAVES_SESION.forEach((clave) => localStorage.removeItem(clave));
+  document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+}
+
 export const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
 /**
@@ -32,8 +53,7 @@ export async function fetchConAuth<T>(
 
   if (response.status === 401) {
     if (typeof window !== "undefined") {
-      localStorage.clear();
-      document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+      limpiarSesionLocal();
       window.location.href = "/";
     }
     throw new ApiError("Tu sesión ha expirado. Inicia sesión nuevamente.", "AUTH_ERROR", 401);

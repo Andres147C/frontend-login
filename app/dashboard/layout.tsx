@@ -22,7 +22,8 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { Command } from "cmdk";
-import { leerUserData, logoutUsuario, validarSesion } from "@/services/auth";
+import { debeCambiarClave, leerUserData, logoutUsuario, validarSesion } from "@/services/auth";
+import { limpiarSesionLocal } from "@/services/apiConfig";
 import { MODULOS, ModuloSistema, SeccionModulo, hrefSeccion, seccionesVisibles } from "@/lib/modulos";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserData } from "@/types/auth";
@@ -303,6 +304,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   });
 
   useEffect(() => {
+    // Con la contraseña temporal no se entra al sistema: primero hay que cambiarla.
+    if (debeCambiarClave()) {
+      router.replace("/primer-ingreso");
+      return;
+    }
     setUserData(leerUserData());
 
     // La cookie solo prueba que HUBO sesión; aquí se confirma contra el
@@ -311,9 +317,12 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     // fallo de red se conserva la sesión local.
     // También trae los permisos al día (un docente pudo delegar o quitar alguno).
     validarSesion()
-      .then(setUserData)
+      .then((datos) => {
+        if (debeCambiarClave()) router.replace("/primer-ingreso");
+        else setUserData(datos);
+      })
       .catch(() => {});
-  }, []);
+  }, [router]);
 
   const esRol = (...roles: Role[]) => roles.includes(userData.rol as Role);
 
@@ -322,7 +331,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     try {
       await logoutUsuario();
     } catch {
-      localStorage.clear();
+      limpiarSesionLocal();
       router.push("/");
     }
   };

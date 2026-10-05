@@ -1,4 +1,4 @@
-import { fetchConAuth, BASE_URL } from "./apiConfig";
+import { fetchConAuth, BASE_URL, limpiarSesionLocal } from "./apiConfig";
 import { LoginResponse, PerfilSesion, UserData, UsuarioAuth } from "../types/auth";
 import { Role } from "../types/roles";
 import { ApiError } from "../utils/apiError";
@@ -15,6 +15,7 @@ function guardarPerfil(usuario: UsuarioAuth) {
   localStorage.setItem("user_rol", usuario.rol);
   localStorage.setItem("user_carrera", JSON.stringify(usuario.carrera ?? null));
   localStorage.setItem("user_permisos", JSON.stringify(usuario.permisos_detalle ?? []));
+  localStorage.setItem("user_debe_cambiar_clave", String(!!usuario.debe_cambiar_clave));
   // Avisa a las pantallas abiertas (ej. páginas de módulo) que el perfil cambió.
   window.dispatchEvent(new Event(EVENTO_PERFIL));
 }
@@ -44,21 +45,28 @@ export function leerUserData(): UserData {
   };
 }
 
+/** true si el usuario todavía tiene la contraseña temporal. */
+export const debeCambiarClave = () => localStorage.getItem("user_debe_cambiar_clave") === "true";
+
 /** Guarda la sesión en localStorage (UI) y en cookie (middleware de rutas). */
 function persistirSesion(data: LoginResponse) {
   localStorage.setItem("token", data.access_token);
-  guardarPerfil(data.usuario);
+  guardarPerfil({ ...data.usuario, debe_cambiar_clave: data.debe_cambiar_clave });
 
-  document.cookie = `token=${data.access_token}; path=/; samesite=lax; max-age=86400`;
+  // La cookie dura lo mismo que el token (JWT_EXPIRES_IN del backend) y solo
+  // viaja por HTTPS cuando el sitio se sirve con HTTPS.
+  const maxAge = data.expires_in && data.expires_in > 0 ? data.expires_in : 86400;
+  const secure = window.location.protocol === "https:" ? "; secure" : "";
+  document.cookie = `token=${data.access_token}; path=/; samesite=lax; max-age=${maxAge}${secure}`;
 }
 
-export const loginUsuario = async (ruc: string, password: string): Promise<LoginResponse> => {
+export const loginUsuario = async (correo: string, password: string): Promise<LoginResponse> => {
   let response: Response;
   try {
     response = await fetch(`${AUTH_URL}/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ruc, password }),
+      body: JSON.stringify({ correo: correo.trim().toLowerCase(), password }),
     });
   } catch {
     throw new ApiError("Servidor no disponible. Revisa tu conexión.", "NETWORK_ERROR", 0);
@@ -92,8 +100,7 @@ export const logoutUsuario = async () => {
   } catch {
     // Continua con la limpieza local aunque falle la llamada al backend
   } finally {
-    document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-    localStorage.clear();
+    limpiarSesionLocal();
     if (typeof window !== "undefined") window.location.href = "/";
   }
 };
@@ -109,40 +116,48 @@ export const validarSesion = async (): Promise<UserData> => {
   return leerUserData();
 };
 
-export const solicitarRecuperacion = async (correo: string): Promise<boolean> => {
-  const response = await fetch(`${AUTH_URL}/recuperar`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ correo }),
-  });
-  return response.ok;
-};
+/** Resultado de una operación pública (sin sesión) con el mensaje del backend. */
+export interface Resultado {
+  ok: boolean;
+  mensaje?: string;
+}
+
+/** POST público: devuelve ok y, si falla, el mensaje del backend (o de red). */
+async function postPublico(ruta: string, body: unknown): Promise<Resultado> {
+  try {
+    const response = await fetch(`${AUTH_URL}${ruta}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (response.ok) return { ok: true };
+    const data = await response.json().catch(() => ({}));
+    const mensaje = data.message;
+    return { ok: false, mensaje: Array.isArray(mensaje) ? mensaje[0] : mensaje };
+  } catch {
+    return { ok: false, mensaje: "No se pudo conectar con el servidor. Revisa tu conexión." };
+  }
+}
+
+export const solicitarRecuperacion = (correo: string) => postPublico("/recuperar", { correo });
 
 export const validarToken = async (token: string): Promise<boolean> => {
   try {
-    const response = await fetch(`${AUTH_URL}/verificar-token/${token}`);
+    const response = await fetch(`${AUTH_URL}/verificar-token/${encodeURIComponent(token)}`);
     return response.ok;
   } catch {
     return false;
   }
 };
 
-export const resetearPassword = async (token: string, nuevaClave: string): Promise<boolean> => {
-  try {
-    const response = await fetch(`${AUTH_URL}/reset-password`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token, newPassword: nuevaClave }),
-    });
-    return response.ok;
-  } catch {
-    return false;
-  }
-};
+export const resetearPassword = (token: string, nuevaClave: string) =>
+  postPublico("/reset-password", { token, newPassword: nuevaClave });
 
-export const cambiarClave = async (nuevaClave: string) => {
-  return fetchConAuth(`${AUTH_URL}/cambiar-clave`, {
+/** Cambia la contraseña de la sesión actual; el backend cierra las demás sesiones. */
+export const cambiarClave = async (claveActual: string, nuevaClave: string) => {
+  await fetchConAuth(`${AUTH_URL}/cambiar-clave`, {
     method: "POST",
-    body: JSON.stringify({ nuevaClave }),
+    body: JSON.stringify({ claveActual, nuevaClave }),
   });
+  localStorage.setItem("user_debe_cambiar_clave", "false");
 };

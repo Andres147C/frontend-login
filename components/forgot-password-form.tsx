@@ -22,18 +22,13 @@ export default function ForgotPasswordForm() {
     e.preventDefault();
     setError("");
     setLoading(true);
-    try {
-      const ok = await solicitarRecuperacion(correo);
-      if (ok) {
-        setEnviado(true);
-      } else {
-        setError("No pudimos procesar tu solicitud. Intenta nuevamente.");
-      }
-    } catch {
-      setError("Ocurrió un error inesperado de conexión.");
-    } finally {
-      setLoading(false);
+    const { ok, mensaje } = await solicitarRecuperacion(correo);
+    if (ok) {
+      setEnviado(true);
+    } else {
+      setError(mensaje ?? "No pudimos procesar tu solicitud. Intenta nuevamente.");
     }
+    setLoading(false);
   };
 
   return (

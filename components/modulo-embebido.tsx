@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
-import { Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { logoutUsuario } from "@/services/auth";
 
 /**
@@ -18,6 +18,7 @@ import { logoutUsuario } from "@/services/auth";
 export function ModuloEmbebido({ src, titulo }: { src: string; titulo: string }) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [cargando, setCargando] = useState(true);
+  const [sinRespuesta, setSinRespuesta] = useState(false);
   const { resolvedTheme } = useTheme();
   const origenModulo = new URL(src).origin;
 
@@ -36,6 +37,7 @@ export function ModuloEmbebido({ src, titulo }: { src: string; titulo: string })
           );
           destino?.postMessage({ type: "guanabana:tema", tema: resolvedTheme }, origenModulo);
           setCargando(false);
+          setSinRespuesta(false);
           break;
         case "guanabana:sesion-expirada":
           logoutUsuario();
@@ -45,6 +47,14 @@ export function ModuloEmbebido({ src, titulo }: { src: string; titulo: string })
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   }, [origenModulo, resolvedTheme]);
+
+  // Si el módulo no responde (servidor caído, URL mal configurada) se avisa
+  // en vez de dejar el indicador de carga para siempre.
+  useEffect(() => {
+    if (!cargando) return;
+    const timer = setTimeout(() => setSinRespuesta(true), 15000);
+    return () => clearTimeout(timer);
+  }, [cargando]);
 
   // Cambio de tema desde el sidebar principal → se replica en el módulo.
   useEffect(() => {
@@ -58,8 +68,20 @@ export function ModuloEmbebido({ src, titulo }: { src: string; titulo: string })
     // Alto = viewport menos el padding del <main> (y el header móvil en < lg).
     <div className="relative -m-2 h-[calc(100dvh-7rem)] lg:-m-4 lg:h-[calc(100dvh-4rem)]">
       {cargando && (
-        <div className="absolute inset-0 flex items-center justify-center">
-          <Loader2 className="animate-spin text-primary" size={28} />
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-4 text-center">
+          {sinRespuesta ? (
+            <>
+              <AlertCircle className="text-destructive" size={28} />
+              <p className="text-sm font-semibold text-foreground">
+                No se pudo cargar el módulo {titulo}.
+              </p>
+              <p className="text-xs text-muted-foreground">
+                El servidor del módulo no responde. Intenta recargar la página en un momento.
+              </p>
+            </>
+          ) : (
+            <Loader2 className="animate-spin text-primary" size={28} />
+          )}
         </div>
       )}
       <iframe

@@ -10,7 +10,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function LoginForm() {
   const router = useRouter();
-  const [ruc, setRuc] = useState("");
+  const [correo, setCorreo] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -22,17 +22,13 @@ export default function LoginForm() {
     return () => clearTimeout(timer);
   }, [error]);
 
-  const handleRucChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setRuc(e.target.value.replace(/\D/g, "").slice(0, 13));
-  };
-
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
     setLoading(true);
 
     try {
-      const data = await loginUsuario(ruc, password);
+      const data = await loginUsuario(correo, password);
       if (data.debe_cambiar_clave) {
         router.push("/primer-ingreso");
       } else {
@@ -112,7 +108,7 @@ export default function LoginForm() {
               Plataforma integral para la gestión operativa y seguimiento institucional.
             </h2>
             <p className="mt-4 text-sm text-primary-foreground/80">
-              Accede con tu RUC y contraseña para administrar lotes, tareas y reportes en un
+              Accede con tu correo y contraseña para administrar lotes, tareas y reportes en un
               solo lugar.
             </p>
           </div>
@@ -137,17 +133,17 @@ export default function LoginForm() {
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             <div className="space-y-1.5">
-              <label htmlFor="ruc" className="text-xs font-bold text-foreground">
-                RUC<span className="text-destructive">*</span>
+              <label htmlFor="correo" className="text-xs font-bold text-foreground">
+                Correo electrónico<span className="text-destructive">*</span>
               </label>
               <input
-                id="ruc"
-                type="text"
-                inputMode="numeric"
+                id="correo"
+                type="email"
+                autoComplete="username"
                 required
-                value={ruc}
-                onChange={handleRucChange}
-                placeholder="Ingrese su RUC"
+                value={correo}
+                onChange={(e) => setCorreo(e.target.value)}
+                placeholder="e2300625098@live.uleam.edu.ec"
                 className="w-full rounded-md border border-input bg-background px-4 py-3 text-sm font-medium text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/10"
               />
             </div>

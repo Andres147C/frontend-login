@@ -11,13 +11,18 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { UserData } from "@/types/auth";
-import { leerUserData } from "@/services/auth";
+import Link from "next/link";
+import { EVENTO_PERFIL, leerUserData } from "@/services/auth";
 
 export default function PerfilPage() {
   const [userData, setUserData] = useState<UserData | null>(null);
 
   useEffect(() => {
-    setUserData(leerUserData());
+    // Se vuelve a leer cuando el layout trae el perfil actualizado del backend.
+    const leer = () => setUserData(leerUserData());
+    leer();
+    window.addEventListener(EVENTO_PERFIL, leer);
+    return () => window.removeEventListener(EVENTO_PERFIL, leer);
   }, []);
 
   if (!userData) return null;
@@ -86,13 +91,13 @@ export default function PerfilPage() {
         )}
       </div>
 
-      <a
-        href="/forgot-password"
+      <Link
+        href="/dashboard/cambiar-clave"
         className="flex items-center justify-center gap-2 rounded-xl border border-border bg-card px-6 py-3.5 text-sm font-bold text-foreground transition-all hover:bg-accent"
       >
         <KeyRound size={16} />
         Cambiar mi contraseña
-      </a>
+      </Link>
     </div>
   );
 }
