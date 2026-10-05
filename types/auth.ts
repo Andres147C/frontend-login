@@ -22,10 +22,14 @@ export interface UsuarioAuth {
   /** Permisos efectivos (rol + carrera + delegados). */
   permisos: string[];
   permisos_detalle: PermisoDetalle[];
+  /** true mientras el usuario tenga la contraseña temporal. */
+  debe_cambiar_clave?: boolean;
 }
 
 export interface LoginResponse {
   access_token: string;
+  /** Segundos de vida del access_token. */
+  expires_in?: number;
   debe_cambiar_clave?: boolean;
   usuario: UsuarioAuth;
 }

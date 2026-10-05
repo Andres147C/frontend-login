@@ -69,19 +69,16 @@ function ResetPasswordContent() {
 
     setError("");
     setLoading(true);
-    try {
-      const ok = await resetearPassword(token, password);
-      if (ok) {
-        setIsFinished(true);
-      } else {
-        setError("No se pudo actualizar la contraseña. El enlace podría haber expirado.");
-        setIsTokenValid(false);
-      }
-    } catch {
-      setError("Error de conexión con el servidor.");
-    } finally {
-      setLoading(false);
+    const { ok, mensaje } = await resetearPassword(token, password);
+    if (ok) {
+      setIsFinished(true);
+    } else {
+      setError(mensaje ?? "No se pudo actualizar la contraseña.");
+      // Si el enlace ya no sirve se oculta el formulario; si fue otro error
+      // (ej. la contraseña no cumple una regla) se puede corregir y reintentar.
+      if (!(await validarToken(token))) setIsTokenValid(false);
     }
+    setLoading(false);
   };
 
   if (isValidating) {
