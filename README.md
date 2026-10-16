@@ -14,7 +14,7 @@ de `backend-login`.
 ```bash
 yarn install
 cp .env.local.example .env.local
-# Ajusta NEXT_PUBLIC_API_URL si tu backend-login corre en otra URL/puerto
+# Ajusta las URL de backend-login y backend-estudiantes si usas otros puertos
 yarn dev
 ```
 
@@ -35,6 +35,21 @@ Por defecto corre en `http://localhost:3000`.
 | `/dashboard`           | Panel principal (protegido, requiere sesión)              |
 | `/dashboard/perfil`    | Datos del usuario autenticado                             |
 | `/dashboard/*`         | Módulos de negocio (lotes, plantas, sensores, tareas…)   |
+
+## Gestión agronómica
+
+Las pantallas del módulo de García se conectan a `backend-estudiantes`
+(`NEXT_PUBLIC_ESTUDIANTES_API_URL`), que necesita las tablas de
+`backend-estudiantes/sql/gestion_agronomica.sql`.
+
+| Ruta | Permiso | Descripción |
+|------|---------|-------------|
+| `/dashboard` | `AGRO_DASHBOARD` | Panel de decisiones rápidas: alertas, indicadores, agenda de hoy y mañana, carga de la semana y estado de los lotes. Sin ese permiso (estudiantes) muestra «Mis tareas». |
+| `/dashboard/agronomia/calendario` | `AGRO_ACTIVIDADES` | Calendario por mes, semana y día; nueva actividad con insumos, repetición y asignación a un curso o a estudiantes; arrastrar para reprogramar; sugerencias según la edad del lote y el mes. |
+| `/dashboard/agronomia/lotes` | `AGRO_LOTES` | Lotes con etapa (plantado o terreno en preparación), edad (fecha de siembra o edad estimada) y número de árboles; dashboard de cada lote. |
+| `/dashboard/agronomia/insumos` | `AGRO_INSUMOS` | Stock, entradas, ajustes, lo planificado en 7 días y lo usado en el mes. |
+| `/dashboard/agronomia/cursos` | `AGRO_CURSOS` | Cursos del docente y estudiantes inscritos. |
+| `/dashboard/agronomia/recomendaciones` | `AGRO_RECOMENDACIONES` | Reglas por edad del cultivo y mes que generan las sugerencias. |
 
 ## Paleta de colores
 

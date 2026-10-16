@@ -10,7 +10,7 @@ import { MODULOS, hrefSeccion, seccionesVisibles } from "@/lib/modulos";
 // íconos son funciones y no pueden pasar de un Server a un Client Component.
 
 /** Códigos de permiso del usuario; se actualiza cuando el layout refresca el perfil. */
-function usePermisos() {
+export function usePermisos() {
   const [codigos, setCodigos] = useState<Set<string> | null>(null);
   useEffect(() => {
     const leer = () => setCodigos(new Set(leerUserData().permisos.map((p) => p.codigo)));
@@ -21,7 +21,7 @@ function usePermisos() {
   return codigos;
 }
 
-function SinAcceso({ titulo }: { titulo: string }) {
+export function SinAcceso({ titulo }: { titulo: string }) {
   return (
     <div className="flex flex-col items-center gap-3 py-24 text-center">
       <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
