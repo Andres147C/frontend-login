@@ -23,9 +23,6 @@ import {
   Warehouse,
   ShoppingCart,
   HandCoins,
-  Package,
-  GraduationCap,
-  Lightbulb,
 } from "lucide-react";
 
 /** Apartado de un módulo (submenú). Se muestra si el usuario tiene `permiso`. */
@@ -59,15 +56,12 @@ export const MODULOS: ModuloSistema[] = [
     href: "/dashboard/agronomia",
     label: "Gestión agronómica",
     modulo: "Gestión agronómica",
-    descripcion: "Calendario de actividades, lotes, insumos, cursos y recomendaciones del cultivo.",
+    descripcion: "Lotes, plantas, planificación y asignación de actividades agrícolas.",
     autor: "García",
     icon: Wheat,
     secciones: [
-      { slug: "calendario", label: "Calendario", permiso: "AGRO_ACTIVIDADES", icon: CalendarCheck, descripcion: "Planificar actividades por día y hora, asignarlas a cursos o estudiantes y ver las sugerencias." },
-      { slug: "lotes", label: "Lotes y plantas", permiso: "AGRO_LOTES", icon: MapIcon, descripcion: "Etapa, edad y número de árboles de cada lote, con su historial." },
-      { slug: "insumos", label: "Insumos", permiso: "AGRO_INSUMOS", icon: Package, descripcion: "Stock de insumos, entradas, ajustes y consumo por actividad." },
-      { slug: "cursos", label: "Cursos", permiso: "AGRO_CURSOS", icon: GraduationCap, descripcion: "Grupos de clase y sus estudiantes para asignar actividades en grupo." },
-      { slug: "recomendaciones", label: "Recomendaciones", permiso: "AGRO_RECOMENDACIONES", icon: Lightbulb, descripcion: "Reglas por edad del cultivo y mes que alimentan las sugerencias del calendario." },
+      { slug: "lotes", label: "Lotes y plantas", permiso: "AGRO_LOTES", icon: MapIcon, descripcion: "Registrar, consultar y actualizar los lotes y plantas del cultivo." },
+      { slug: "actividades", label: "Actividades", permiso: "AGRO_ACTIVIDADES", icon: CalendarCheck, descripcion: "Planificar actividades agrícolas y asignarlas a los responsables." },
       { slug: "reportes", label: "Reportes", permiso: "AGRO_REPORTES", icon: BarChart3, descripcion: "Indicadores, historial por lote y reportes agronómicos." },
     ],
   },

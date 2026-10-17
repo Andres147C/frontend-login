@@ -36,17 +36,6 @@ Por defecto corre en `http://localhost:3000`.
 | `/dashboard/perfil`    | Datos del usuario autenticado                             |
 | `/dashboard/*`         | Módulos de negocio (lotes, plantas, sensores, tareas…)   |
 
-## Módulos incrustados
-
-Los módulos que tienen su propio proyecto se muestran dentro del panel con
-`components/modulo-embebido.tsx` (iframe + postMessage: el shell les entrega
-la sesión y el tema, y ellos pueden pedir cerrar sesión o navegar).
-
-| Ruta | Proyecto | Variable |
-|------|----------|----------|
-| `/dashboard/usuarios` | frontend-estudiantes | `NEXT_PUBLIC_ESTUDIANTES_URL` |
-| `/dashboard` (inicio) y `/dashboard/agronomia/<apartado>` | frontend-agronomia | `NEXT_PUBLIC_AGRONOMIA_URL` |
-
 ## Paleta de colores
 
 **Modo claro**

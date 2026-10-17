@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { logoutUsuario } from "@/services/auth";
@@ -15,14 +14,12 @@ import { logoutUsuario } from "@/services/auth";
  *  shell  → módulo  { type: "guanabana:sesion", token }    entrega el token
  *  shell  → módulo  { type: "guanabana:tema", tema }       sincroniza claro/oscuro
  *  módulo → shell   { type: "guanabana:sesion-expirada" }  el shell cierra sesión
- *  módulo → shell   { type: "guanabana:navegar", ruta }    ir a otra pantalla /dashboard/…
  */
 export function ModuloEmbebido({ src, titulo }: { src: string; titulo: string }) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [cargando, setCargando] = useState(true);
   const [sinRespuesta, setSinRespuesta] = useState(false);
   const { resolvedTheme } = useTheme();
-  const router = useRouter();
   const origenModulo = new URL(src).origin;
 
   useEffect(() => {
@@ -45,17 +42,11 @@ export function ModuloEmbebido({ src, titulo }: { src: string; titulo: string })
         case "guanabana:sesion-expirada":
           logoutUsuario();
           break;
-        case "guanabana:navegar":
-          // Solo rutas internas del panel (nunca una URL externa).
-          if (typeof event.data.ruta === "string" && event.data.ruta.startsWith("/dashboard")) {
-            router.push(event.data.ruta);
-          }
-          break;
       }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [origenModulo, resolvedTheme, router]);
+  }, [origenModulo, resolvedTheme]);
 
   // Si el módulo no responde (servidor caído, URL mal configurada) se avisa
   // en vez de dejar el indicador de carga para siempre.
