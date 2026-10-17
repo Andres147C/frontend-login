@@ -59,7 +59,7 @@ export const MODULOS: ModuloSistema[] = [
     href: "/dashboard/agronomia",
     label: "Gestión agronómica",
     modulo: "Gestión agronómica",
-    descripcion: "Lotes, calendario de actividades, insumos, cursos y recomendaciones del cultivo.",
+    descripcion: "Calendario de actividades, lotes, insumos, cursos y recomendaciones del cultivo.",
     autor: "García",
     icon: Wheat,
     secciones: [
