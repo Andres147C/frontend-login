@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { Eye, EyeOff, Loader2, ShieldAlert } from "lucide-react";
-import { cambiarClave } from "@/services/auth";
+import { useEffect, useState } from "react";
+import { Eye, EyeOff, Loader2, MailCheck, ShieldAlert } from "lucide-react";
+import { cambiarClave, enviarCodigoVerificacion } from "@/services/auth";
 import { ApiError } from "@/utils/apiError";
 
 function Requisito({ label, cumplido }: { label: string; cumplido: boolean }) {
@@ -28,14 +28,25 @@ const INPUT =
 /**
  * Cambio de contraseña estando autenticado (primer ingreso o desde el perfil).
  * Pide la contraseña actual: así un token robado no basta para cambiarla.
+ * Con `verificarCorreo` (primer ingreso) pide también el código que se envía
+ * al correo: así se comprueba que el correo es de quien está entrando.
  */
 export function CambiarClaveForm({
   textoBoton,
   onCambiada,
+  verificarCorreo = false,
 }: {
   textoBoton: string;
   onCambiada: () => void;
+  verificarCorreo?: boolean;
 }) {
+  const [pideCodigo, setPideCodigo] = useState(verificarCorreo);
+  const [correo, setCorreo] = useState("");
+  const [codigo, setCodigo] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [enviado, setEnviado] = useState(false);
+  /** Segundos que faltan para poder pedir otro código. */
+  const [espera, setEspera] = useState(0);
   const [claveActual, setClaveActual] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -51,7 +62,34 @@ export function CambiarClaveForm({
     match: password === confirmPassword && confirmPassword !== "",
     distinta: password !== claveActual,
   };
-  const esValido = claveActual !== "" && Object.values(validaciones).every(Boolean);
+  const codigoValido = !pideCodigo || /^\d{6}$/.test(codigo);
+  const esValido =
+    claveActual !== "" && codigoValido && Object.values(validaciones).every(Boolean);
+
+  useEffect(() => {
+    if (espera <= 0) return;
+    const t = setTimeout(() => setEspera((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [espera]);
+
+  const enviarCodigo = async () => {
+    setError("");
+    setEnviando(true);
+    try {
+      const res = await enviarCodigoVerificacion();
+      setCorreo(res.correo);
+      if (res.verificado) {
+        setPideCodigo(false);
+      } else {
+        setEnviado(true);
+        setEspera(60);
+      }
+    } catch (err: unknown) {
+      setError(err instanceof ApiError ? err.message : "No se pudo enviar el código");
+    } finally {
+      setEnviando(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,7 +97,7 @@ export function CambiarClaveForm({
     setError("");
     setLoading(true);
     try {
-      await cambiarClave(claveActual, password);
+      await cambiarClave(claveActual, password, pideCodigo ? codigo : undefined);
       onCambiada();
     } catch (err: unknown) {
       setError(err instanceof ApiError ? err.message : "No se pudo actualizar la contraseña");
@@ -77,6 +115,41 @@ export function CambiarClaveForm({
       )}
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+        {pideCodigo && (
+          <div className="space-y-3 rounded-md border border-primary/20 bg-accent/40 p-4">
+            <div className="flex items-start gap-2">
+              <MailCheck size={18} className="mt-0.5 shrink-0 text-primary" />
+              <p className="text-xs text-foreground">
+                <span className="font-bold">1. Verifica tu correo.</span>{" "}
+                {enviado ? "Enviamos un código de 6 dígitos a " : "Te enviaremos un código de 6 dígitos a "}
+                <span className="font-bold break-all">{correo || "tu correo"}</span>
+                {enviado ? ". Revisa también la carpeta de correo no deseado." : "."}
+              </p>
+            </div>
+            {enviado && (
+              <input
+                id="codigo"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                aria-label="Código de verificación"
+                value={codigo}
+                onChange={(e) => setCodigo(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                placeholder="000000"
+                className={`${INPUT} text-center font-mono text-lg tracking-[0.5em]`}
+              />
+            )}
+            <button
+              type="button"
+              onClick={enviarCodigo}
+              disabled={enviando || espera > 0}
+              className="flex w-full items-center justify-center gap-2 rounded-md border border-primary/40 py-2.5 text-xs font-bold text-primary transition-colors hover:bg-primary/10 disabled:opacity-50"
+            >
+              {enviando && <Loader2 size={14} className="animate-spin" />}
+              {!enviado ? "Enviar código" : espera > 0 ? `Reenviar código en ${espera} s` : "Reenviar código"}
+            </button>
+          </div>
+        )}
+
         <div className="space-y-1.5">
           <label htmlFor="actual" className="text-xs font-bold text-foreground">
             Contraseña actual
