@@ -74,8 +74,9 @@ export function ModuloEmbebido({ src, titulo }: { src: string; titulo: string })
   }, [resolvedTheme, origenModulo]);
 
   return (
-    // Alto = viewport menos el padding del <main> (y el header móvil en < lg).
-    <div className="relative -m-2 h-[calc(100dvh-7rem)] lg:-m-4 lg:h-[calc(100dvh-4rem)]">
+    // Alto = viewport menos la barra superior (4rem) y el padding del <main>,
+    // recuperando el margen negativo: 100dvh - 4rem - 3rem + 1rem (y lo mismo en lg).
+    <div className="relative -m-2 h-[calc(100dvh-6rem)] lg:-m-4">
       {cargando && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-4 text-center">
           {sinRespuesta ? (

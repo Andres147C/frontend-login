@@ -120,7 +120,7 @@ export const MODULOS: ModuloSistema[] = [
     icon: PackageCheck,
     secciones: [
       { slug: "cosecha", label: "Registro de cosecha", permiso: "POST_COSECHA", icon: Scale, descripcion: "Cosecha por lote y árbol: fecha, cantidad, peso, tamaño, calidad y pérdidas." },
-      { slug: "qr", label: "Códigos QR", permiso: "POST_TRAZABILIDAD", icon: QrCode, descripcion: "Generar e imprimir los códigos QR de árboles y productos." },
+      { slug: "qr", label: "Códigos QR", permiso: "POST_TRAZABILIDAD", icon: QrCode, descripcion: "Generar e imprimir los códigos QR de los productos para su trazabilidad." },
       { slug: "procesamiento", label: "Procesamiento", permiso: "POST_PROCESAMIENTO", icon: FlaskConical, descripcion: "Materia prima ingresada, pulpa obtenida y rendimiento del proceso." },
       { slug: "inventario", label: "Inventario", permiso: "POST_INVENTARIO", icon: Warehouse, descripcion: "Almacenamiento y productos disponibles." },
       { slug: "compras", label: "Compra de fruta", permiso: "POST_COMPRAS", icon: ShoppingCart, descripcion: "Pedidos de guanábana para procesamiento." },

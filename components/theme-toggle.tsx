@@ -11,7 +11,7 @@ export function ThemeToggle() {
   useEffect(() => setMounted(true), []);
 
   if (!mounted) {
-    return <div className="h-10 w-10 rounded-md" aria-hidden="true" />;
+    return <div className="h-10 w-10 shrink-0 rounded-xl" aria-hidden="true" />;
   }
 
   return (
@@ -20,7 +20,7 @@ export function ThemeToggle() {
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
       title="Cambiar modo de color"
       aria-label="Cambiar modo de color"
-      className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-card text-primary shadow-sm transition-all hover:bg-accent"
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-primary shadow-sm transition-all hover:border-leaf/40 hover:bg-accent"
     >
       {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
     </button>
