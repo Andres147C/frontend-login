@@ -30,12 +30,13 @@ export default function PrimerIngresoPage() {
           Actualiza tu contraseña
         </h1>
         <p className="mt-2 text-center text-sm text-muted-foreground">
-          Por seguridad, debes definir una nueva contraseña antes de continuar. Tu contraseña
-          actual es la temporal (tu número de cédula).
+          Por seguridad, confirma que el correo es tuyo y define una nueva contraseña antes de
+          continuar. Tu contraseña actual es la temporal (tu número de cédula).
         </p>
 
         <CambiarClaveForm
           textoBoton="Guardar y continuar"
+          verificarCorreo
           onCambiada={() => router.replace("/dashboard")}
         />
       </section>

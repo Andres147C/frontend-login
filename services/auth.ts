@@ -153,11 +153,26 @@ export const validarToken = async (token: string): Promise<boolean> => {
 export const resetearPassword = (token: string, nuevaClave: string) =>
   postPublico("/reset-password", { token, newPassword: nuevaClave });
 
-/** Cambia la contraseña de la sesión actual; el backend cierra las demás sesiones. */
-export const cambiarClave = async (claveActual: string, nuevaClave: string) => {
+/** Respuesta de POST /auth/verificacion/enviar. */
+export interface EnvioCodigo {
+  /** true si el correo ya estaba verificado (no se envió nada). */
+  verificado: boolean;
+  correo: string;
+  expira_en?: string;
+}
+
+/** Primer ingreso: envía un código de 6 dígitos al correo del usuario. */
+export const enviarCodigoVerificacion = () =>
+  fetchConAuth<EnvioCodigo>(`${AUTH_URL}/verificacion/enviar`, { method: "POST" });
+
+/**
+ * Cambia la contraseña de la sesión actual; el backend cierra las demás
+ * sesiones. En el primer ingreso exige además el código enviado al correo.
+ */
+export const cambiarClave = async (claveActual: string, nuevaClave: string, codigo?: string) => {
   await fetchConAuth(`${AUTH_URL}/cambiar-clave`, {
     method: "POST",
-    body: JSON.stringify({ claveActual, nuevaClave }),
+    body: JSON.stringify({ claveActual, nuevaClave, ...(codigo ? { codigo } : {}) }),
   });
   localStorage.setItem("user_debe_cambiar_clave", "false");
 };
