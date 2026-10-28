@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, KeyRound, Lock } from "lucide-react";
+import { ArrowRight, KeyRound, Lock, Sprout } from "lucide-react";
 import { EVENTO_PERFIL, leerUserData } from "@/services/auth";
 import { MODULOS, hrefSeccion, seccionesVisibles } from "@/lib/modulos";
 
@@ -49,7 +49,7 @@ export function ModuloInicio({ href }: { href: string }) {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
           <Icon size={26} />
         </div>
         <div>
@@ -65,16 +65,16 @@ export function ModuloInicio({ href }: { href: string }) {
             <Link
               key={seccion.slug}
               href={hrefSeccion(modulo, seccion)}
-              className="group flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 transition-all hover:border-primary/40 hover:shadow-md"
+              className="group flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-leaf/40 hover:shadow-md"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                 <IconSeccion size={20} />
               </div>
               <div className="flex-1">
-                <p className="font-bold text-foreground">{seccion.label}</p>
+                <p className="font-bold text-foreground group-hover:text-primary">{seccion.label}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{seccion.descripcion}</p>
               </div>
-              <span className="flex items-center gap-1 text-xs font-bold text-primary">
+              <span className="flex items-center gap-1 text-xs font-bold text-leaf">
                 Abrir <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
               </span>
             </Link>
@@ -109,11 +109,8 @@ export function SeccionEnConstruccion({ href, slug }: { href: string; slug: stri
   return (
     <div className="space-y-6">
       <div>
-        <Link href={modulo.href} className="text-xs font-bold text-primary hover:underline">
-          {modulo.label}
-        </Link>
-        <div className="mt-2 flex items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+        <div className="flex items-center gap-4">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
             <Icon size={26} />
           </div>
           <div>
@@ -123,9 +120,13 @@ export function SeccionEnConstruccion({ href, slug }: { href: string; slug: stri
         </div>
       </div>
 
-      <div className="rounded-2xl border border-dashed border-border bg-card/50 p-12 text-center">
-        <p className="text-sm font-semibold text-muted-foreground">
-          Apartado en desarrollo ({modulo.autor}). Se conectará a las tablas correspondientes de la
+      <div className="flex flex-col items-center rounded-2xl border border-dashed border-border bg-card/60 p-12 text-center">
+        <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-tertiary/10 text-tertiary">
+          <Sprout size={26} />
+        </span>
+        <p className="text-base font-bold text-foreground">Este apartado está en desarrollo</p>
+        <p className="mt-1 max-w-md text-sm text-muted-foreground">
+          Responsable: {modulo.autor}. Se conectará a las tablas correspondientes de la
           base de datos <span className="font-bold text-foreground">guanabana3</span>.
         </p>
         <p className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-muted px-2 py-1 text-[11px] font-bold text-muted-foreground">
