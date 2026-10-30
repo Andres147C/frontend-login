@@ -46,6 +46,14 @@ la sesión y el tema, y ellos pueden pedir cerrar sesión o navegar).
 |------|----------|----------|
 | `/dashboard/usuarios` | frontend-estudiantes | `NEXT_PUBLIC_ESTUDIANTES_URL` |
 | `/dashboard` (inicio) y `/dashboard/agronomia/<apartado>` | frontend-agronomia | `NEXT_PUBLIC_AGRONOMIA_URL` |
+| `/dashboard/postcosecha/recepcion`, `historial`, `pedidos` y `despacho` | frontend-postcosecha | `NEXT_PUBLIC_POSTCOSECHA_URL` |
+
+## Notificaciones
+
+La campanita de la barra superior (`components/campanita.tsx`) muestra los avisos de todos los
+módulos. Los lee de `GET /notificaciones` de backend-login cada 30 segundos y al volver a la
+pestaña; al abrir uno lo marca como leído y lleva a su pantalla. Cualquier módulo genera avisos
+insertando en la tabla `notificaciones` (`backend-login/sql/notificaciones.sql`).
 
 ## Paleta de colores
 

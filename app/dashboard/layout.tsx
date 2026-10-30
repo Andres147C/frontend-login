@@ -25,6 +25,7 @@ import { debeCambiarClave, leerUserData, logoutUsuario, validarSesion } from "@/
 import { limpiarSesionLocal } from "@/services/apiConfig";
 import { MODULOS, ModuloSistema, SeccionModulo, hrefSeccion, seccionesVisibles } from "@/lib/modulos";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Campanita } from "@/components/campanita";
 import { IconoAgroGestion, NombreMarca } from "@/components/marca";
 import { UserData } from "@/types/auth";
 import { Role } from "@/types/roles";
@@ -632,6 +633,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               Ctrl K
             </kbd>
           </button>
+          <Campanita />
           <ThemeToggle />
           <Link href="/dashboard/perfil" title="Mi perfil" className="hidden sm:block">
             <Avatar userData={userData} className="h-10 w-10 text-sm ring-2 ring-background transition-transform hover:scale-105" />
