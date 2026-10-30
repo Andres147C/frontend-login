@@ -1,8 +1,16 @@
+import { ModuloEmbebido } from "@/components/modulo-embebido";
 import { SeccionEnConstruccion } from "@/components/modulo-en-construccion";
 
-// Apartados provisionales del módulo. Una página real en
-// app/dashboard/postcosecha/<apartado>/page.tsx tiene prioridad sobre esta.
+// Postcosecha es un proyecto aparte (frontend-postcosecha): los apartados que
+// ya tiene se muestran incrustados, igual que Gestión agronómica y Usuarios.
+// Los demás siguen como provisionales hasta su sprint.
+const POSTCOSECHA_URL = (process.env.NEXT_PUBLIC_POSTCOSECHA_URL ?? "http://localhost:3007").replace(/\/+$/, "");
+const EN_PROYECTO = ["recepcion", "historial", "pedidos", "despacho", "procesamiento", "inventario", "comercializacion", "qr"];
+
 export default async function Seccion(props: PageProps<"/dashboard/postcosecha/[seccion]">) {
   const { seccion } = await props.params;
-  return <SeccionEnConstruccion href="/dashboard/postcosecha" slug={seccion} />;
+  if (!EN_PROYECTO.includes(seccion)) {
+    return <SeccionEnConstruccion href="/dashboard/postcosecha" slug={seccion} />;
+  }
+  return <ModuloEmbebido src={`${POSTCOSECHA_URL}/${seccion}`} titulo="Postcosecha" />;
 }
