@@ -28,6 +28,7 @@ import {
   Package,
   GraduationCap,
   Lightbulb,
+  Sprout,
 } from "lucide-react";
 
 /** Apartado de un módulo (submenú). Se muestra si el usuario tiene `permiso`. */
@@ -76,16 +77,16 @@ export const MODULOS: ModuloSistema[] = [
       { slug: "reportes", label: "Reportes", permiso: "AGRO_REPORTES", icon: BarChart3, descripcion: "Indicadores, historial por lote y reportes agronómicos." },
     ],
   },
-  {
+    {
     href: "/dashboard/produccion",
     label: "Producción",
     modulo: "Producción",
-    descripcion: "Tareas del ciclo productivo y rendimiento por planta y lote.",
+    descripcion: "Rendimiento y estado del cultivo por planta y lote.",
     autor: "Mera",
     icon: ClipboardList,
     secciones: [
-      { slug: "tareas", label: "Mis tareas", permiso: "PROD_TAREAS", icon: ListChecks, descripcion: "Tareas asignadas y registro del ciclo productivo (floración, polinización, frutos)." },
       { slug: "rendimiento", label: "Rendimiento", permiso: "PROD_RENDIMIENTO", icon: TrendingUp, descripcion: "Rendimiento por planta y lote, y reportes en PDF/Excel." },
+      { slug: "estado", label: "Estado del cultivo", permiso: "PROD_RENDIMIENTO", icon: Sprout, descripcion: "Sanidad, condiciones ambientales e insumos aplicados de cada lote, junto a su producción." },
     ],
   },
   {
