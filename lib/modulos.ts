@@ -9,6 +9,7 @@ import {
   CalendarCheck,
   BarChart3,
   ListChecks,
+  ListTodo,
   TrendingUp,
   History,
   MessageCircle,
@@ -66,8 +67,10 @@ export const MODULOS: ModuloSistema[] = [
     icon: Wheat,
     secciones: [
       { slug: "calendario", label: "Calendario", permiso: "AGRO_ACTIVIDADES", icon: CalendarCheck, descripcion: "Planificar actividades por día y hora, asignarlas a cursos o estudiantes y ver las sugerencias." },
+      { slug: "seguimiento", label: "Seguimiento", permiso: "AGRO_ACTIVIDADES", icon: ListTodo, descripcion: "Las tareas asignadas y cómo va cada estudiante: sin empezar, en proceso, vencidas o terminadas." },
       { slug: "resultados", label: "Resultados", permiso: "AGRO_ACTIVIDADES", icon: ListChecks, descripcion: "Lo que registraron los estudiantes al terminar sus tareas, para validarlo o anularlo." },
       { slug: "lotes", label: "Lotes y plantas", permiso: "AGRO_LOTES", icon: MapIcon, descripcion: "Terrenos con su mapa de lotes y plantas: etapa, edad y estado de cada árbol, con su historial." },
+      { slug: "sensores", label: "Sensores", permiso: "MONITOREO_CONSULTAR", icon: Activity, descripcion: "Temperatura, humedad y pH de las estaciones de cada lote, con su historial (solo lectura)." },
       { slug: "insumos", label: "Insumos", permiso: "AGRO_INSUMOS", icon: Package, descripcion: "Stock de insumos, entradas, ajustes y consumo por actividad." },
       { slug: "cursos", label: "Cursos", permiso: "AGRO_CURSOS", icon: GraduationCap, descripcion: "Grupos de clase y sus estudiantes para asignar actividades en grupo." },
       { slug: "recomendaciones", label: "Recomendaciones", permiso: "AGRO_RECOMENDACIONES", icon: Lightbulb, descripcion: "Reglas por edad del cultivo y mes que alimentan las sugerencias del calendario." },
