@@ -2,13 +2,16 @@
 
 import { useTheme } from "next-themes";
 import { Sun, Moon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+// En el servidor no se conoce el tema elegido: false allí, true en el navegador.
+const sinSuscripcion = () => () => {};
+const enNavegador = () => true;
+const enServidor = () => false;
 
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
+  const mounted = useSyncExternalStore(sinSuscripcion, enNavegador, enServidor);
 
   if (!mounted) {
     return <div className="h-10 w-10 shrink-0 rounded-xl" aria-hidden="true" />;
