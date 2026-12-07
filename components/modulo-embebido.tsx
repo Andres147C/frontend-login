@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { AlertCircle, Loader2 } from "lucide-react";
@@ -17,8 +17,19 @@ import { logoutUsuario } from "@/services/auth";
  *  módulo → shell   { type: "guanabana:sesion-expirada" }  el shell cierra sesión
  *  módulo → shell   { type: "guanabana:navegar", ruta }    ir a otra pantalla /dashboard/…
  */
+const sinSuscripcion = () => () => {};
+
 export function ModuloEmbebido({ src, titulo }: { src: string; titulo: string }) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  // El iframe se crea recién después de hidratar, cuando ya está el listener
+  // de mensajes. Si viniera en el HTML del servidor, un módulo rápido podía
+  // mandar "guanabana:listo" antes de que el shell escuchara y el aviso se
+  // perdía: el módulo quedaba cargando para siempre.
+  const hidratado = useSyncExternalStore(
+    sinSuscripcion,
+    () => true,
+    () => false
+  );
   const [cargando, setCargando] = useState(true);
   const [sinRespuesta, setSinRespuesta] = useState(false);
   const { resolvedTheme } = useTheme();
@@ -94,14 +105,16 @@ export function ModuloEmbebido({ src, titulo }: { src: string; titulo: string })
           )}
         </div>
       )}
-      <iframe
-        ref={iframeRef}
-        src={src}
-        title={titulo}
-        className={`h-full w-full border-0 bg-transparent transition-opacity duration-300 ${
-          cargando ? "opacity-0" : "opacity-100"
-        }`}
-      />
+      {hidratado && (
+        <iframe
+          ref={iframeRef}
+          src={src}
+          title={titulo}
+          className={`h-full w-full border-0 bg-transparent transition-opacity duration-300 ${
+            cargando ? "opacity-0" : "opacity-100"
+          }`}
+        />
+      )}
     </div>
   );
 }

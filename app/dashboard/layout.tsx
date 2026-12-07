@@ -418,7 +418,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       router.replace("/primer-ingreso");
       return;
     }
-    setUserData(leerUserData());
+    let vigente = true;
+    // Primero lo guardado en el navegador (el menú se pinta al instante, antes
+    // de que responda el backend). Va en una promesa para no actualizar el
+    // estado de forma síncrona dentro del efecto.
+    void Promise.resolve().then(() => vigente && setUserData(leerUserData()));
 
     // La cookie solo prueba que HUBO sesión; aquí se confirma contra el
     // backend que sigue viva (sesión única, logout en otra pestaña, etc.).
@@ -427,10 +431,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     // También trae los permisos al día (un docente pudo delegar o quitar alguno).
     validarSesion()
       .then((datos) => {
+        if (!vigente) return;
         if (debeCambiarClave()) router.replace("/primer-ingreso");
         else setUserData(datos);
       })
       .catch(() => {});
+    return () => {
+      vigente = false;
+    };
   }, [router]);
 
   const esRol = (...roles: Role[]) => roles.includes(userData.rol as Role);
