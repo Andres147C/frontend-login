@@ -455,9 +455,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   // --- MENÚ SEGÚN PERMISOS ---
   // Cada módulo (una tesis) aparece con los apartados para los que el
-  // usuario tiene permiso; "Usuarios" es para administradores y docentes.
+  // usuario tiene permiso, salvo los que no tienen web; "Usuarios" es para
+  // administradores y docentes.
   const codigos = new Set(userData.permisos.map((p) => p.codigo));
-  const gruposVisibles = MODULOS.map((modulo) => ({
+  const gruposVisibles = MODULOS.filter((m) => !m.sinWeb).map((modulo) => ({
     modulo,
     secciones: seccionesVisibles(modulo, codigos),
   })).filter((g) => g.secciones.length > 0);
