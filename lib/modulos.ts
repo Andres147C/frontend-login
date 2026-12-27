@@ -55,6 +55,8 @@ export interface ModuloSistema {
   autor: string;
   icon: LucideIcon;
   secciones: SeccionModulo[];
+  /** El proyecto no tiene interfaz web: no se muestra en el menú ni en el buscador. */
+  sinWeb?: boolean;
 }
 
 export const MODULOS: ModuloSistema[] = [
@@ -96,6 +98,7 @@ export const MODULOS: ModuloSistema[] = [
     descripcion: "Enfermedades, plagas, tratamientos y chatbot especializado.",
     autor: "Abad",
     icon: Bug,
+    sinWeb: true,
     secciones: [
       { slug: "historial", label: "Historial fitosanitario", permiso: "FITO_CONSULTAR", icon: History, descripcion: "Enfermedades, plagas y tratamientos registrados por planta o lote." },
       { slug: "chatbot", label: "Chatbot", permiso: "FITO_CONSULTAR", icon: MessageCircle, descripcion: "Consultas técnicas sobre la sanidad del cultivo de guanábana." },
@@ -110,6 +113,7 @@ export const MODULOS: ModuloSistema[] = [
     descripcion: "Variables ambientales de los sensores, historial y alertas.",
     autor: "Pallaroso",
     icon: Cpu,
+    sinWeb: true,
     secciones: [
       { slug: "variables", label: "Variables en vivo", permiso: "MONITOREO_CONSULTAR", icon: Activity, descripcion: "Temperatura, humedad del suelo y demás mediciones actuales." },
       { slug: "historial", label: "Historial y gráficos", permiso: "MONITOREO_CONSULTAR", icon: LineChart, descripcion: "Comportamiento de las mediciones a lo largo del tiempo." },
